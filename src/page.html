@@ -31,7 +31,9 @@ if(document.documentElement.dataset.season==3)document.documentElement.dataset.t
 <button id="tour" aria-pressed="false" aria-label="Автоматична зміна сезонів"><svg viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 0 1 14-4l2 2M20 3v5h-5M20 14a8.3 8.3 0 0 1-14 4l-2-2M4 21v-5h5"/></svg></button>
 <button id="play"  title="Переглянути анімацію" aria-label="Переглянути анімацію"><svg viewBox="0 0 24 24"><path id="triangle" d="M6 3 21 12 6 21Z"/><path id="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
 </div></div></section>
+<div class="sections">
 {{sections}}
+</div>
 {{faq}}
 <section id="visit"><div><small>Спланувати візит</small><h2>Як доїхати</h2><p>{{address}}</p><a class="cta" href="https://www.google.com/maps/dir/?api=1&amp;destination={{query}}" target="_blank" rel="noopener">Прокласти маршрут</a>
 <div class="contact">{{contact}}</div></div><iframe class="park-map" title="Парк Wood Hills у Хотянівці на карті Google" src="https://www.google.com/maps?q={{query}}&amp;hl=uk&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>

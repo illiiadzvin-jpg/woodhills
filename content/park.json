@@ -17,6 +17,7 @@
     "17:30–18:30",
     "18:30–19:30"
   ],
+  "sessionNote": "Один сеанс триває годину. Оренда тюба входить у ціну катання.",
   "hours": [],
   "prices": [],
   "faq": [],
@@ -31,7 +32,8 @@
       ],
       "photo": "net.webp",
       "alt": "Дівчинка проходить червоним сітковим містком між соснами",
-      "link": "https://www.instagram.com/reel/DNu_uxnWsyc/"
+      "link": "https://www.instagram.com/reel/DNu_uxnWsyc/",
+      "season": "other"
     },
     {
       "id": "winter",
@@ -43,7 +45,21 @@
       ],
       "photo": "tubes.webp",
       "alt": "Родина тягне сині тюби на засніжену гірку Wood Hills",
-      "link": "https://www.instagram.com/reel/DTP375kDVZ6/"
+      "link": "https://www.instagram.com/reel/DTP375kDVZ6/",
+      "season": "all"
+    },
+    {
+      "id": "cafe",
+      "label": "Кафе",
+      "title": "Гарячі напої і смачна їжа",
+      "paragraphs": [
+        "Між спусками зігрійтеся в кафе на території парку: там готують гарячі напої та їжу.",
+        "На відкритому вогнищі можна посмажити маршмелоу, його продають у парку. Чи горить вогнище у день візиту, уточніть телефоном."
+      ],
+      "photo": "tent.webp",
+      "alt": "Столики під білим тентом і гірлянди серед сосен на заході сонця",
+      "link": "",
+      "season": "winter"
     },
     {
       "id": "food",
@@ -55,7 +71,8 @@
       ],
       "photo": "tent.webp",
       "alt": "Столики під білим тентом і гірлянди серед сосен на заході сонця",
-      "link": "https://www.instagram.com/p/DZzhCfRDRH1/"
+      "link": "https://www.instagram.com/p/DZzhCfRDRH1/",
+      "season": "other"
     }
   ],
   "rules": {

@@ -14,19 +14,21 @@ function fields(obj,keys){
  assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort(),'Перевірте назви полів')
 }
 function render(d){
- fields(d,'title description location address mapQuery phone instagram visitNote sessions hours prices faq rules sections')
+ fields(d,'title description location address mapQuery phone instagram visitNote sessions sessionNote hours prices faq rules sections')
  assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
  assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
  const ig='https://www.instagram.com/'+d.instagram+'/'
- const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules'])
+ const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules','hours'])
  function list(items,label){
   assert(Array.isArray(items))
   return items.length?'<h4>'+label+'</h4><ul>'+items.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>':''
  }
  assert(Array.isArray(d.sessions)&&d.sessions.every(x=>/^([01]\d|2[0-3]):[0-5]\d–([01]\d|2[0-3]):[0-5]\d$/.test(x)),'Перевірте сеанси')
- const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>':''
- const contact='<h3>Графік і ціни</h3>'+sessions+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
- (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+'<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a><a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
+ const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>'+(d.sessionNote?'<p>'+text(d.sessionNote)+'</p>':'')+'</div>':''
+ const phone='<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a>'
+ const hours='<section id="hours"><div><h2>Графік і ціни</h2>'+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
+ (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+phone+'</div>'+sessions+'</section>'
+ const contact=phone+'<a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
  assert(Array.isArray(d.faq))
  const faq=d.faq.length?'<section id="faq" class="row"><h2>Часті запитання</h2><div>'+d.faq.map(x=>{
   fields(x,'question answer')
@@ -47,7 +49,8 @@ function render(d){
  }
  assert(d.sections.length)
  const sections=d.sections.map((x,i)=>{
-  fields(x,'id label title paragraphs photo alt link')
+  fields(x,'id label title paragraphs photo alt link season')
+  assert(['all','winter','other'].includes(x.season),'Сезон розділу: all, winter або other')
   assert(/^[a-z][a-z0-9-]*$/.test(text(x.id))&&!ids.has(x.id),'Повторений або неправильний id')
   ids.add(x.id)
   assert(/^[a-z0-9_-]+\.(webp|jpg|png)$/i.test(text(x.photo))&&statSync('dist/'+x.photo).isFile(),'Перевірте фото')
@@ -56,7 +59,7 @@ function render(d){
   const body=x.paragraphs.map(p=>'<p>'+text(p).replaceAll('{instagram}','<a href="'+ig+'">Instagram</a>')+'</p>').join('\n')
   const img='<img alt="'+text(x.alt)+'" src="'+x.photo+'" loading="lazy" decoding="async">'
   const photo=x.link?'<a class="photo" href="'+x.link+'" target="_blank" rel="noopener" aria-label="'+text(x.alt)+' — Instagram Wood Hills">'+img+'</a>':'<div class="photo">'+img+'</div>'
-  return '<section id="'+x.id+'" class="row'+(i%2?' flip':'')+'"><div><small>'+text(x.label)+'</small><h2>'+text(x.title)+'</h2>'+body+'</div>'+photo+'</section>'+(x.id==='winter'?'\n'+rules(d.rules):'')
+  return '<section id="'+x.id+'" class="row'+(x.season!=='winter'&&d.sections.slice(0,i).filter(s=>s.season!=='winter').length%2?' flip':'')+(x.season==='all'?'':' only-'+x.season)+'"><div><small>'+text(x.label)+'</small><h2>'+text(x.title)+'</h2>'+body+'</div>'+photo+'</section>'+(x.id==='winter'?'\n'+hours+'\n'+rules(d.rules):'')
  }).join('\n')
  text(d.mapQuery)
  const vars={sections,contact,faq,query:encodeURIComponent(d.mapQuery),title:text(d.title),description:text(d.description),location:text(d.location),address:text(d.address)}

@@ -9,11 +9,11 @@
 /* The logo stands in for the typed name. Screen readers still get the text. */
 [data-theme=winter] h1 .name{display:inline-block;width:6.1em;height:.79em;font-size:1em;color:transparent;background:#fff;-webkit-mask:url(logo.svg) left center/contain no-repeat;mask:url(logo.svg) left center/contain no-repeat;vertical-align:-.03em;overflow:hidden;white-space:nowrap}
 
-[data-theme=winter] .row>div:first-child::before{content:"";display:block;height:clamp(76px,8vw,124px);aspect-ratio:1;margin-bottom:22px;background:#000;-webkit-mask:var(--tree) left bottom/contain no-repeat;mask:var(--tree) left bottom/contain no-repeat}
-[data-theme=winter] #fun{--tree:url(tree-fir.svg)}
+[data-theme=winter] .row>div:first-child::before,[data-theme=winter] #hours>div:first-child::before{content:"";display:block;height:clamp(76px,8vw,124px);aspect-ratio:1;margin-bottom:22px;background:#000;-webkit-mask:var(--tree) left bottom/contain no-repeat;mask:var(--tree) left bottom/contain no-repeat}
+[data-theme=winter] #hours{--tree:url(tree-fir.svg)}
 [data-theme=winter] #winter{--tree:url(tree-pine.svg)}
-[data-theme=winter] #food{--tree:url(tree-oval.svg)}
-[data-theme=winter] .row:not(#fun,#winter,#food){--tree:url(tree-leaf.svg)}
+[data-theme=winter] #cafe{--tree:url(tree-oval.svg)}
+[data-theme=winter] .row:not(#winter,#cafe){--tree:url(tree-leaf.svg)}
 
 [data-theme=winter] nav,[data-theme=winter] .controls>button:not([aria-pressed=true]){background:#fff}
 [data-theme=winter] nav button[aria-pressed=false]{background:none}
@@ -33,8 +33,10 @@
 [data-theme=winter] .offer svg{color:var(--ice)}
 [data-theme=winter] .offer span{color:#d7e3e8}
 [data-theme=winter] footer .name{display:block;width:210px;height:29px;color:transparent;overflow:hidden;background:#fff;-webkit-mask:url(logo.svg) left center/contain no-repeat;mask:url(logo.svg) left center/contain no-repeat}
-@media(max-width:720px){[data-theme=winter] .row>div:first-child::before{margin-bottom:14px}}
+@media(max-width:720px){[data-theme=winter] .row>div:first-child::before,[data-theme=winter] #hours>div:first-child::before{margin-bottom:14px}}
 @media(orientation:portrait){[data-theme=winter] h1{display:flex;align-items:center;justify-content:center;gap:.3em}[data-theme=winter] h1 .name{width:5.6em}}
 @media(forced-colors:active){[data-theme=winter] h1 .name,[data-theme=winter] footer .name{all:unset}}
 [data-theme=winter] #rules{border-color:var(--line)}
 [data-theme=winter] #rules summary:focus-visible{outline-color:#3d7f93}
+[data-theme=winter] #hours{background:none;color:#000;border-color:var(--line)}
+@media(max-width:720px){[data-theme=winter] #hours>div:first-child::before{margin-bottom:14px}}

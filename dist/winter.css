@@ -1,0 +1,44 @@
+/* Winter look built from the owner's logo, tree icons and pastel backgrounds. */
+[data-theme=winter]{--green:#000;--cream:#eaeced;--ice:#a5c5d0;--mist:#d7d8e1;--rose:#f7dce4;--peach:#f9e3d6;--line:#00000024}
+[data-theme=winter] body{background:
+  radial-gradient(420px 330px at 4% 340px,#a5c5d0c0,transparent 72%),
+  radial-gradient(460px 360px at 98% 720px,#f6cfdcd0,transparent 72%),
+  radial-gradient(440px 340px at 26% 1120px,#fadcc9d8,transparent 72%),var(--cream);background-size:100% 1500px}
+[data-theme=winter] .row{border-color:var(--line)}
+
+/* The logo stands in for the typed name. Screen readers still get the text. */
+[data-theme=winter] h1 .name{display:inline-block;width:6.1em;height:.79em;font-size:1em;color:transparent;background:#fff;-webkit-mask:url(logo.svg) left center/contain no-repeat;mask:url(logo.svg) left center/contain no-repeat;vertical-align:-.03em;overflow:hidden;white-space:nowrap}
+
+[data-theme=winter] .row>div:first-child::before,[data-theme=winter] #hours>div:first-child::before{content:"";display:block;height:clamp(76px,8vw,124px);aspect-ratio:1;margin-bottom:22px;background:#000;-webkit-mask:var(--tree) left bottom/contain no-repeat;mask:var(--tree) left bottom/contain no-repeat}
+[data-theme=winter] #hours{--tree:url(tree-fir.svg)}
+[data-theme=winter] #winter{--tree:url(tree-pine.svg)}
+[data-theme=winter] #cafe{--tree:url(tree-oval.svg)}
+[data-theme=winter] .row:not(#winter,#cafe){--tree:url(tree-leaf.svg)}
+
+[data-theme=winter] nav,[data-theme=winter] .controls>button:not([aria-pressed=true]){background:#fff}
+[data-theme=winter] nav button[aria-pressed=false]{background:none}
+[data-theme=winter] nav button[aria-pressed=false]:hover,[data-theme=winter] .controls>button:not([aria-pressed=true]):hover{background:#dce9ee}
+[data-theme=winter] .cta{background:#000;color:#fff}
+[data-theme=winter] .cta:hover{background:#2c4650}
+
+/* The forest line stands on the edge of the planning section. */
+[data-theme=winter] #visit{position:relative;color:#000;border:0;border-top:3px solid #000;margin-top:clamp(120px,17vw,230px);
+  background:radial-gradient(60% 90% at 0 100%,#a5c5d0,transparent 75%),radial-gradient(55% 80% at 100% 0,#f7dce4,transparent 75%),#e3e8ec}
+[data-theme=winter] #visit::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(84px,12.4vw,172px);background:#000;-webkit-mask:url(forest-line.svg) left bottom/auto 100% repeat-x;mask:url(forest-line.svg) left bottom/auto 100% repeat-x;pointer-events:none}
+[data-theme=winter] .contact{border-color:#0003}
+[data-theme=winter] .sessions li{border-color:#000;background:#ffffff80}
+[data-theme=winter] .dates>div:not(.closed){background:#fffc}
+[data-theme=winter] .park-map{background:#dbe4e8}
+[data-theme=winter] footer,[data-theme=winter] .privacy{background:#000;color:#fff}
+[data-theme=winter] .offer svg{color:var(--ice)}
+[data-theme=winter] .offer span{color:#d7e3e8}
+[data-theme=winter] footer .name{display:block;width:210px;height:29px;color:transparent;overflow:hidden;background:#fff;-webkit-mask:url(logo.svg) left center/contain no-repeat;mask:url(logo.svg) left center/contain no-repeat}
+@media(max-width:720px){[data-theme=winter] .row>div:first-child::before,[data-theme=winter] #hours>div:first-child::before{margin-bottom:14px}}
+@media(orientation:portrait){[data-theme=winter] h1{display:flex;align-items:center;justify-content:center;gap:.3em}[data-theme=winter] h1 .name{width:5.6em}}
+@media(forced-colors:active){[data-theme=winter] h1 .name,[data-theme=winter] footer .name{all:unset}}
+[data-theme=winter] #rules{border-color:var(--line)}
+[data-theme=winter] #rules summary:focus-visible{outline-color:#3d7f93}
+[data-theme=winter] #hours{background:none;color:#000;border-color:var(--line)}
+@media(max-width:720px){[data-theme=winter] #hours>div:first-child::before{margin-bottom:14px}}
+/* Start the sessions level with the heading, below the tree icon. */
+@media(min-width:721px){[data-theme=winter] #schedule{padding-top:calc(clamp(76px,8vw,124px) + 15px + clamp(0px,.35vw,6px))}}

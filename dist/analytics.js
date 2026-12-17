@@ -36,11 +36,11 @@
     const observer=new IntersectionObserver(entries=>{
       for (const {target,isIntersecting,intersectionRatio} of entries) {
         if (!isIntersecting || intersectionRatio < .25) continue
-        send('section:'+target.id)
+        send('section:'+(target.id==='cafe'?'food':target.id))
         observer.unobserve(target)
       }
     },{threshold:.25})
-    document.querySelectorAll('#fun,#winter,#food').forEach(el=>observer.observe(el))
+    document.querySelectorAll('#fun,#winter,#food,#cafe').forEach(el=>observer.observe(el))
   }
   document.addEventListener('visibilitychange',start)
   start()

@@ -45,7 +45,7 @@ function render(d){
    return '<li class="'+(x.allowed?'yes':'no')+'"><img alt="" src="'+x.photo+'" loading="lazy" decoding="async"><b>'+(x.allowed?'Слід':'Не можна')+'</b>'+text(x.text)+'</li>'
   }).join('')
   const groups=r.groups.map(x=>{fields(x,'title items');return '<div><h3>'+text(x.title)+'</h3>'+items(x.items,'ul')+'</div>'}).join('')
-  return '<section id="rules"><details><summary><img alt="" src="'+r.pictures[0].photo+'"><span><strong>'+text(r.title)+'</strong>'+text(r.summary)+'</span><i aria-hidden="true"></i></summary><div class="rules-body"><h3>Як проходить катання</h3>'+items(r.steps,'ol')+'<ul class="pictures">'+pictures+'</ul><div class="rule-groups">'+groups+'</div></div></details></section>'
+  return '<section id="rules"><details><summary><img alt="" src="'+r.pictures[0].photo+'"><span><strong>'+text(r.title)+'</strong>'+text(r.summary)+'</span><i aria-hidden="true"></i></summary><div class="rules-body"><h3>Як проходить катання</h3>'+items(r.steps,'ol')+'<ul class="pictures">'+pictures+'</ul><div class="rule-groups">'+groups+'</div><p>Це короткий виклад. Повні умови містить <a href="/oferta.pdf" target="_blank" rel="noopener">публічна оферта</a>.</p></div></details></section>'
  }
  assert(d.sections.length)
  const sections=d.sections.map((x,i)=>{

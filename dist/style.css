@@ -107,7 +107,8 @@ h4{font-size:17px;margin:20px 0 8px}
 .pictures li{margin:0;text-align:center;line-height:1.4}
 .pictures img{display:block;height:clamp(96px,13vw,170px);max-width:100%;margin:0 auto 12px;object-fit:contain;object-position:bottom}
 .pictures b{display:block;color:#c2281d}.pictures .yes b{color:#1c7a45}
-.rule-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 36px}
+.rules-body>p{font-size:16px;margin-top:24px}
+.rule-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px}
 @media(max-width:800px){.rule-groups{grid-template-columns:minmax(0,1fr)}.pictures{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;font-size:15px}}
 @media(max-width:480px){#rules summary{align-items:flex-start;font-size:15px}#rules summary img{width:74px}#rules i{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){#rules i{transition:none}}

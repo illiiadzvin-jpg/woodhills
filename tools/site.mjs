@@ -15,7 +15,7 @@ function fields(obj,keys){
 }
 function render(d){
  fields(d,'title description location address mapQuery phone instagram visitNote sessions price priceNotes hours prices faq rules sections')
- assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
+ assert(d.phone===''||/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
  assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
  const ig='https://www.instagram.com/'+d.instagram+'/'
  const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules','hours','price'])
@@ -27,9 +27,10 @@ function render(d){
  const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>':''
  assert(Number.isInteger(d.price)&&d.price>0&&Array.isArray(d.priceNotes),'Перевірте ціну')
  const price='<div id="price"><p class="amount"><strong>'+d.price+' грн</strong><i>–</i><b>один сеанс</b><span>Ціна однакова в будні та вихідні</span></p><ul>'+d.priceNotes.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>'
- const phone='<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a>'
+ // An empty phone shows a placeholder that cannot be dialled.
+ const phone=d.phone?'<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a>':'<p class="tel"><span aria-hidden="true">+38 *** *** ** **</span><span class="sr">Номер телефону уточнюється</span></p>'
  const hours='<section id="hours"><div><h2>Графік і ціни</h2>'+price+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
- (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+phone+'</div>'+sessions+'</section>'
+ (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+phone+(d.phone?'':'<a href="'+ig+'">Instagram · @'+d.instagram+'</a>')+'</div>'+sessions+'</section>'
  const contact=phone+'<a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
  assert(Array.isArray(d.faq))
  const faq=d.faq.length?'<section id="faq" class="row"><h2>Часті запитання</h2><div>'+d.faq.map(x=>{

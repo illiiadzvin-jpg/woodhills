@@ -64,9 +64,10 @@ function check(){
   assert.equal(a.sizes.length,240)
   assert.equal(a.start+a.sizes.reduce((x,y)=>x+y,0),a.end)
  }
- const names=['mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
+ const names=['fonts/type.css','mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
  for(const s of ['Spring','Summer','Autumn','Winter'])names.push(s+'.webp','forest-'+s+'.webp','team'+s+'.mp4')
  for(const m of read('dist/style.css').matchAll(/url\(([\w.-]+\.webp)\)/g))names.push(m[1])
+ for(const m of read('dist/fonts/type.css').matchAll(/url\(([\w.-]+\.woff2)\)/g))names.push('fonts/'+m[1])
  for(const f of names)assert(statSync('dist/'+f).size>0,f)
  console.log('OK · сторінка, контакти, приклади, сезони та файли')
 }
@@ -74,12 +75,13 @@ const mode=process.argv[2]||'check'
 if(mode==='build')writeFileSync(file,html)
 check()
 if(mode==='preview'){
- const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'}
+ const types={woff2:'font/woff2',html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'}
  createServer((req,res)=>{
   if(req.url==='/api/count'&&req.method==='POST')return res.writeHead(204).end()
   const name=req.url==='/'?'index.html':req.url.slice(1)
   const type=types[name.split('.').at(-1)]
-  if(!type||!readdirSync('dist').includes(name))return res.writeHead(404).end()
+  const folder=name.startsWith('fonts/')?'fonts/':''
+  if(!type||!readdirSync('dist/'+folder).includes(name.slice(folder.length)))return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'})
   res.end(readFileSync(resolve('dist',name)))
  }).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173/'))

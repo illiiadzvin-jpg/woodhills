@@ -450,8 +450,9 @@ new ResizeObserver(()=>{locateSecrets();fitForest();shadeForest()}).observe(stag
 shadeForest();
 function reveal(btn){
  if((!ready&&!direct)||detail.open||performance.now()<suppressUntil||btn.hidden)return;
- detail.setAttribute('aria-label',btn.getAttribute('aria-label'));
- detail.querySelector('strong').textContent=btn===team?'Чорна Рада':'Майстер і снігова гармата';
+ const title=btn===team?'Чорна Рада':'Майстер і снігова гармата';
+ detail.setAttribute('aria-label',title);
+ detail.querySelector('strong').textContent=title;
  clip.src=btn===snow?'snowWinter-v7.mp4':btn.id+['Spring','Summer','Autumn','Winter'][selected]+'.mp4';
  clip.muted=true;
  clip.onloadedmetadata=()=>{

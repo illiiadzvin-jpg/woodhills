@@ -26,7 +26,7 @@ function render(d){
  assert(Array.isArray(d.sessions)&&d.sessions.every(x=>/^([01]\d|2[0-3]):[0-5]\d–([01]\d|2[0-3]):[0-5]\d$/.test(x)),'Перевірте сеанси')
  const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>':''
  assert(Number.isInteger(d.price)&&d.price>0&&Array.isArray(d.priceNotes),'Перевірте ціну')
- const price='<div id="price"><p class="amount"><strong>'+d.price+' грн</strong> за один сеанс, однаково в будні та вихідні</p><ul>'+d.priceNotes.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>'
+ const price='<div id="price"><p class="amount"><strong>'+d.price+' грн</strong> <b>— одна година катання</b><span>Ціна однакова в будні та вихідні</span></p><ul>'+d.priceNotes.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>'
  const phone='<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a>'
  const hours='<section id="hours"><div><h2>Графік і ціни</h2>'+price+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
  (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+phone+'</div>'+sessions+'</section>'

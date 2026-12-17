@@ -1,0 +1,1 @@
+../../../.agents/skills/manage-content/SKILL.md

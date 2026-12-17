@@ -1,0 +1,85 @@
+import {readFileSync,writeFileSync,statSync,readdirSync} from 'node:fs'
+import {createServer} from 'node:http'
+import {strict as assert} from 'node:assert'
+import {resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
+process.chdir(fileURLToPath(new URL('..',import.meta.url)))
+const read=p=>readFileSync(p,'utf8').replaceAll('\r\n','\n')
+const template=read('src/page.html')
+const data=JSON.parse(read('content/park.json'))
+const text=x=>{assert(typeof x==='string'&&x.trim(),'Порожнє поле або хибний формат')
+ return x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+function fields(obj,keys){
+ assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort(),'Перевірте назви полів')
+}
+function render(d){
+ fields(d,'title description location address mapQuery phone instagram visitNote hours prices faq sections')
+ assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
+ assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
+ const ig='https://www.instagram.com/'+d.instagram+'/'
+ const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq'])
+ function list(items,label){
+  assert(Array.isArray(items))
+  return items.length?'<h4>'+label+'</h4><ul>'+items.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>':''
+ }
+ const contact='<h3>Графік і ціни</h3>'+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
+ (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+'<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a><a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
+ assert(Array.isArray(d.faq))
+ const faq=d.faq.length?'<section id="faq" class="row"><h2>Часті запитання</h2><div>'+d.faq.map(x=>{
+  fields(x,'question answer')
+  return '<details><summary>'+text(x.question)+'</summary><p>'+text(x.answer)+'</p></details>'
+ }).join('')+'</div></section>':''
+ assert(d.sections.length)
+ const sections=d.sections.map((x,i)=>{
+  fields(x,'id label title paragraphs photo alt link')
+  assert(/^[a-z][a-z0-9-]*$/.test(text(x.id))&&!ids.has(x.id),'Повторений або неправильний id')
+  ids.add(x.id)
+  assert(/^[a-z0-9_-]+\.(webp|jpg|png)$/i.test(text(x.photo))&&statSync('dist/'+x.photo).isFile(),'Перевірте фото')
+  assert(x.link===''||/^https:\/\/(www\.)?instagram\.com\/(p|reel)\/[\w-]+\/?$/.test(x.link),'Потрібен допис Instagram або порожній рядок')
+  assert(x.paragraphs.length)
+  const body=x.paragraphs.map(p=>'<p>'+text(p).replaceAll('{instagram}','<a href="'+ig+'">Instagram</a>')+'</p>').join('\n')
+  const img='<img alt="'+text(x.alt)+'" src="'+x.photo+'" loading="lazy" decoding="async">'
+  const photo=x.link?'<a class="photo" href="'+x.link+'" target="_blank" rel="noopener" aria-label="'+text(x.alt)+' — Instagram Wood Hills">'+img+'</a>':'<div class="photo">'+img+'</div>'
+  return '<section id="'+x.id+'" class="row'+(i%2?' flip':'')+'"><div><small>'+text(x.label)+'</small><h2>'+text(x.title)+'</h2>'+body+'</div>'+photo+'</section>'
+ }).join('\n')
+ text(d.mapQuery)
+ const vars={sections,contact,faq,query:encodeURIComponent(d.mapQuery),title:text(d.title),description:text(d.description),location:text(d.location),address:text(d.address)}
+ return template.replace(/{{(\w+)}}/g,(_,k)=>{assert(Object.hasOwn(vars,k));return vars[k]})
+}
+const html=render(data)
+const file='dist/index.html'
+function check(){
+ assert(read(file)===html,'Згенеруйте сторінку командою node tools/site.mjs build')
+ const sample={...data,phone:'+380000000000',hours:['Тест А'],prices:['Тест Б'],faq:[{question:'Тест?',answer:'<текст>'}]}
+ const test=render(sample)
+ for(const x of ['tel:+380000000000','Тест А','Тест Б','&lt;текст&gt;','Тест?'])assert(test.includes(x))
+ for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]}])assert.throws(()=>render({...sample,...bad}))
+ const ctx={document:{documentElement:{dataset:{}}}}
+ runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx,{timeout:1000})
+ for(const [i,s] of [3,3,0,0,0,1,1,1,2,2,2,3].entries())assert.equal(ctx.parkSeason(new Date(Date.UTC(2026,i,14))),s)
+ const assets=JSON.parse(read('dist/park.js').split('\n')[0].split('=')[1].replace(/;$/,''))
+ for(const a of Object.values(assets)){
+  assert.equal(statSync('dist/'+a.file).size,a.length)
+  assert.equal(a.sizes.length,240)
+  assert.equal(a.start+a.sizes.reduce((x,y)=>x+y,0),a.end)
+ }
+ const names=['mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
+ for(const s of ['Spring','Summer','Autumn','Winter'])names.push(s+'.webp','forest-'+s+'.webp','team'+s+'.mp4')
+ for(const m of read('dist/style.css').matchAll(/url\(([\w.-]+\.webp)\)/g))names.push(m[1])
+ for(const f of names)assert(statSync('dist/'+f).size>0,f)
+ console.log('OK · сторінка, контакти, приклади, сезони та файли')
+}
+const mode=process.argv[2]||'check'
+if(mode==='build')writeFileSync(file,html)
+check()
+if(mode==='preview'){
+ const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'}
+ createServer((req,res)=>{
+  const name=req.url==='/'?'index.html':req.url.slice(1)
+  const type=types[name.split('.').at(-1)]
+  if(!type||!readdirSync('dist').includes(name))return res.writeHead(404).end()
+  res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'})
+  res.end(readFileSync(resolve('dist',name)))
+ }).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173/'))
+}

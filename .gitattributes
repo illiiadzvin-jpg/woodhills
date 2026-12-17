@@ -1,0 +1,5 @@
+*.blend binary
+*.webp binary
+*.mp4 binary
+*.webm binary
+.githooks/* text eol=lf

@@ -1,0 +1,8 @@
+*.blend[0-9]*
+.env
+.env.*
+node_modules/
+.DS_Store
+.claude/settings.local.json
+
+*.backup

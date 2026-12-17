@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 node --check dist/park.js
+node --test tests/analytics.test.mjs
 node tools/site.mjs check
 
 node tools/agent-files.mjs

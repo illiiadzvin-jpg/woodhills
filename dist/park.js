@@ -24,6 +24,7 @@ function controls(){
 function change(i,byHand=true){
  if(byHand){automatic=false;nextSeason=Infinity}
  if(i!==selected){
+  if(byHand)document.dispatchEvent(new CustomEvent('woodhills:season',{detail:i}));
   base=weight.slice();started=performance.now();selected=i;preparePlate(i);
   changing=true;dirty=true;showSeason();
  }

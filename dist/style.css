@@ -87,3 +87,27 @@ h4{font-size:17px;margin:20px 0 8px}
 .dates .sessions{margin-bottom:0}
 .dates .closed{background:#c2281d;color:#fff}
 .dates strong{font-size:22px;font-weight:850}
+
+/* Riding rules: a short preview that opens in place */
+#rules{padding:clamp(20px,3vw,44px) max(var(--pad),calc((100vw - 1280px)/2));border-bottom:1px solid #103f3226}
+#rules details{border:2px solid var(--green);border-radius:28px;background:#ffffffb3;overflow:hidden}
+#rules summary{display:flex;align-items:center;gap:clamp(14px,2.5vw,32px);padding:16px clamp(16px,2.5vw,32px);cursor:pointer;list-style:none;font-size:17px;line-height:1.45}
+#rules summary::-webkit-details-marker{display:none}
+#rules summary:focus-visible{outline:3px solid var(--orange);outline-offset:-5px;border-radius:26px}
+#rules summary img{width:clamp(84px,11vw,150px);flex:none}
+#rules summary span{flex:1;min-width:0}
+#rules summary strong{display:block;font:700 clamp(20px,2.2vw,30px)/1.15 Comfortaa,system-ui,sans-serif;letter-spacing:-.03em;margin-bottom:6px}
+#rules i{flex:none;width:14px;height:14px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-4px) rotate(45deg);transition:transform .2s}
+#rules [open] i{transform:translateY(4px) rotate(225deg)}
+.rules-body{padding:6px clamp(16px,2.5vw,32px) 32px}
+.rules-body h3{font-size:22px;margin:22px 0 10px}
+.rules-body li{margin:7px 0;max-width:70ch}
+.rules-body ol,.rule-groups ul{margin:0;padding-left:22px}
+.pictures{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px;margin:30px 0 8px;padding:0}
+.pictures li{margin:0;text-align:center;line-height:1.4}
+.pictures img{display:block;height:clamp(96px,13vw,170px);max-width:100%;margin:0 auto 12px;object-fit:contain;object-position:bottom}
+.pictures b{display:block;color:#c2281d}.pictures .yes b{color:#1c7a45}
+.rule-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 36px}
+@media(max-width:800px){.rule-groups{grid-template-columns:minmax(0,1fr)}.pictures{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px;font-size:15px}}
+@media(max-width:480px){#rules summary{align-items:flex-start;font-size:15px}#rules summary img{width:74px}#rules i{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){#rules i{transition:none}}

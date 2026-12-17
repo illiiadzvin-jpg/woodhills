@@ -14,11 +14,11 @@ function fields(obj,keys){
  assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort(),'Перевірте назви полів')
 }
 function render(d){
- fields(d,'title description location address mapQuery phone instagram visitNote sessions hours prices faq sections')
+ fields(d,'title description location address mapQuery phone instagram visitNote sessions hours prices faq rules sections')
  assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
  assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
  const ig='https://www.instagram.com/'+d.instagram+'/'
- const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice'])
+ const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules'])
  function list(items,label){
   assert(Array.isArray(items))
   return items.length?'<h4>'+label+'</h4><ul>'+items.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>':''
@@ -32,6 +32,19 @@ function render(d){
   fields(x,'question answer')
   return '<details><summary>'+text(x.question)+'</summary><p>'+text(x.answer)+'</p></details>'
  }).join('')+'</div></section>':''
+ function rules(r){
+  if(!r)return ''
+  fields(r,'title summary steps pictures groups')
+  const items=(x,tag)=>'<'+tag+'>'+x.map(i=>'<li>'+text(i)+'</li>').join('')+'</'+tag+'>'
+  const pictures=r.pictures.map(x=>{
+   fields(x,'photo allowed text')
+   assert(/^[a-z0-9_-]+\.svg$/.test(x.photo)&&statSync('dist/'+x.photo).isFile(),'Перевірте малюнок правил')
+   assert(typeof x.allowed==='boolean')
+   return '<li class="'+(x.allowed?'yes':'no')+'"><img alt="" src="'+x.photo+'" loading="lazy" decoding="async"><b>'+(x.allowed?'Слід':'Не можна')+'</b>'+text(x.text)+'</li>'
+  }).join('')
+  const groups=r.groups.map(x=>{fields(x,'title items');return '<div><h3>'+text(x.title)+'</h3>'+items(x.items,'ul')+'</div>'}).join('')
+  return '<section id="rules"><details><summary><img alt="" src="'+r.pictures[0].photo+'"><span><strong>'+text(r.title)+'</strong>'+text(r.summary)+'</span><i aria-hidden="true"></i></summary><div class="rules-body"><h3>Як проходить катання</h3>'+items(r.steps,'ol')+'<ul class="pictures">'+pictures+'</ul><div class="rule-groups">'+groups+'</div></div></details></section>'
+ }
  assert(d.sections.length)
  const sections=d.sections.map((x,i)=>{
   fields(x,'id label title paragraphs photo alt link')
@@ -43,7 +56,7 @@ function render(d){
   const body=x.paragraphs.map(p=>'<p>'+text(p).replaceAll('{instagram}','<a href="'+ig+'">Instagram</a>')+'</p>').join('\n')
   const img='<img alt="'+text(x.alt)+'" src="'+x.photo+'" loading="lazy" decoding="async">'
   const photo=x.link?'<a class="photo" href="'+x.link+'" target="_blank" rel="noopener" aria-label="'+text(x.alt)+' — Instagram Wood Hills">'+img+'</a>':'<div class="photo">'+img+'</div>'
-  return '<section id="'+x.id+'" class="row'+(i%2?' flip':'')+'"><div><small>'+text(x.label)+'</small><h2>'+text(x.title)+'</h2>'+body+'</div>'+photo+'</section>'
+  return '<section id="'+x.id+'" class="row'+(i%2?' flip':'')+'"><div><small>'+text(x.label)+'</small><h2>'+text(x.title)+'</h2>'+body+'</div>'+photo+'</section>'+(x.id==='winter'?'\n'+rules(d.rules):'')
  }).join('\n')
  text(d.mapQuery)
  const vars={sections,contact,faq,query:encodeURIComponent(d.mapQuery),title:text(d.title),description:text(d.description),location:text(d.location),address:text(d.address)}
@@ -56,7 +69,7 @@ function check(){
  const sample={...data,phone:'+380000000000',hours:['Тест А'],prices:['Тест Б'],faq:[{question:'Тест?',answer:'<текст>'}]}
  const test=render(sample)
  for(const x of ['tel:+380000000000','Тест А','Тест Б','&lt;текст&gt;','Тест?'])assert(test.includes(x))
- for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]},{sessions:['10:00']}])assert.throws(()=>render({...sample,...bad}))
+ for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]},{sessions:['10:00']},{rules:{}}])assert.throws(()=>render({...sample,...bad}))
  const ctx={document:{documentElement:{dataset:{}}}}
  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx,{timeout:1000})
  for(const [i,s] of [3,3,0,0,0,1,1,1,2,2,2,3].entries())assert.equal(ctx.parkSeason(new Date(Date.UTC(2026,i,14))),s)
@@ -66,9 +79,10 @@ function check(){
   assert.equal(a.sizes.length,240)
   assert.equal(a.start+a.sizes.reduce((x,y)=>x+y,0),a.end)
  }
- const names=['fonts/type.css','mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','schedule.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
+ const names=['fonts/type.css','mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','schedule.js','theme.js','style.css','winter.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
  for(const s of ['Spring','Summer','Autumn','Winter'])names.push(s+'.webp','forest-'+s+'.webp','team'+s+'.mp4')
  for(const m of read('dist/style.css').matchAll(/url\(([\w.-]+\.webp)\)/g))names.push(m[1])
+ for(const m of read('dist/winter.css').matchAll(/url\(([\w.-]+)\)/g))names.push(m[1])
  for(const m of read('dist/fonts/type.css').matchAll(/url\(([\w.-]+\.woff2)\)/g))names.push('fonts/'+m[1])
  for(const f of names)assert(statSync('dist/'+f).size>0,f)
  console.log('OK · сторінка, контакти, приклади, сезони та файли')

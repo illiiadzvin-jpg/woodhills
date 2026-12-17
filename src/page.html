@@ -11,15 +11,16 @@ function parkSeason(date){
  return [3,3,0,0,0,1,1,1,2,2,2,3][month-1];
 }
 document.documentElement.dataset.season=parkSeason(new Date());
+if(document.documentElement.dataset.season==3)document.documentElement.dataset.theme='winter';
 </script>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="fonts/type.css"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="fonts/type.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="winter.css"></head><body>
 <a id="notice" href="#schedule" role="status" hidden></a>
 <section class="hero" id="park">
 <main aria-label="Анімована мініатюра парку Wood Hills"><canvas role="img"></canvas><video muted playsinline hidden></video>
 <button type="button" class="secret" id="team" aria-label="Подивитися відео компанії за столом" aria-haspopup="dialog"></button>
 <button type="button" class="secret" id="snow" aria-label="Майстер і снігова гармата" aria-haspopup="dialog" hidden></button></main>
 <dialog id="detail"><strong></strong><video controls loop muted playsinline></video><button aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></dialog>
-<div class="bar"><div><a class="location" href="#visit" aria-label="{{location}} — як доїхати"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>{{location}}</a><h1><span id="season"></span>Wood Hills</h1></div>
+<div class="bar"><div><a class="location" href="#visit" aria-label="{{location}} — як доїхати"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>{{location}}</a><h1><span id="season"></span><span class="name">Wood Hills</span></h1></div>
 <div class="controls">
 <nav aria-label="Пори року">
 <button style="--ink:#288557" aria-label="Весна"><svg viewBox="0 0 24 24"><path d="M12 21v-7M12 21q-6 0-8-6 7 0 8 6Zm0-2q2-5 8-6-2 6-8 6ZM12 14Q4 14 5 4l4 3 3-5 3 5 4-3q1 10-7 10Z"/></svg><span>Весна</span></button>
@@ -34,6 +35,6 @@ document.documentElement.dataset.season=parkSeason(new Date());
 {{faq}}
 <section id="visit"><div><small>Спланувати візит</small><h2>Як доїхати</h2><p>{{address}}</p><a class="cta" href="https://www.google.com/maps/dir/?api=1&amp;destination={{query}}" target="_blank" rel="noopener">Прокласти маршрут</a>
 <div class="contact">{{contact}}</div></div><iframe class="park-map" title="Парк Wood Hills у Хотянівці на карті Google" src="https://www.google.com/maps?q={{query}}&amp;hl=uk&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>
-<footer>Wood Hills<a class="offer" href="/oferta.pdf" download="Wood-Hills-oferta.pdf" type="application/pdf"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Завантажити публічну оферту <span>PDF · 326 КБ</span></a></footer>
+<footer><b class="name">Wood Hills</b><a class="offer" href="/oferta.pdf" download="Wood-Hills-oferta.pdf" type="application/pdf"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Завантажити публічну оферту <span>PDF · 326 КБ</span></a></footer>
 <details class="privacy"><summary>Як ми рахуємо відвідування</summary><p>Для статистики сайту ми рахуємо перегляди, натискання, вибір сезону й видимість розділів. Зберігаємо категорію джерела переходу й тип пристрою. Щоб оцінити кількість відвідувачів за день, сервер обчислює тимчасовий код з IP-адреси та даних браузера. У базі статистики немає самих адрес чи описів браузера. Коди видаляємо наступної доби, підсумки зберігаємо 730 днів. Лічильник працює без файлів cookie та враховує сигнали Do Not Track і Global Privacy Control.</p></details>
-<script src="park.js"></script><script defer src="schedule.js"></script><script defer src="analytics.js"></script></body></html>
+<script src="park.js"></script><script defer src="theme.js"></script><script defer src="schedule.js"></script><script defer src="analytics.js"></script></body></html>

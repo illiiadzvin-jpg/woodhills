@@ -10,8 +10,8 @@
   "d1_databases": [{
     "binding": "DB",
     "database_name": "woodhills-analytics",
-    // Replace before deploying. This placeholder is for local development.
-    "database_id": "00000000-0000-0000-0000-000000000000"
+    // Production database in the owner's Cloudflare account. The ID is not a secret.
+    "database_id": "b2e1c162-94c7-46c6-ad7e-304dea6abd4b"
   }],
   "triggers": {"crons": ["15 1 * * *"]},
   "observability": {"enabled": false}

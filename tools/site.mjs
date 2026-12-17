@@ -14,16 +14,18 @@ function fields(obj,keys){
  assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort(),'Перевірте назви полів')
 }
 function render(d){
- fields(d,'title description location address mapQuery phone instagram visitNote hours prices faq sections')
+ fields(d,'title description location address mapQuery phone instagram visitNote sessions hours prices faq sections')
  assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
  assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
  const ig='https://www.instagram.com/'+d.instagram+'/'
- const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq'])
+ const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice'])
  function list(items,label){
   assert(Array.isArray(items))
   return items.length?'<h4>'+label+'</h4><ul>'+items.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>':''
  }
- const contact='<h3>Графік і ціни</h3>'+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
+ assert(Array.isArray(d.sessions)&&d.sessions.every(x=>/^([01]\d|2[0-3]):[0-5]\d–([01]\d|2[0-3]):[0-5]\d$/.test(x)),'Перевірте сеанси')
+ const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>':''
+ const contact='<h3>Графік і ціни</h3>'+sessions+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
  (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+'<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a><a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
  assert(Array.isArray(d.faq))
  const faq=d.faq.length?'<section id="faq" class="row"><h2>Часті запитання</h2><div>'+d.faq.map(x=>{
@@ -54,7 +56,7 @@ function check(){
  const sample={...data,phone:'+380000000000',hours:['Тест А'],prices:['Тест Б'],faq:[{question:'Тест?',answer:'<текст>'}]}
  const test=render(sample)
  for(const x of ['tel:+380000000000','Тест А','Тест Б','&lt;текст&gt;','Тест?'])assert(test.includes(x))
- for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]}])assert.throws(()=>render({...sample,...bad}))
+ for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]},{sessions:['10:00']}])assert.throws(()=>render({...sample,...bad}))
  const ctx={document:{documentElement:{dataset:{}}}}
  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx,{timeout:1000})
  for(const [i,s] of [3,3,0,0,0,1,1,1,2,2,2,3].entries())assert.equal(ctx.parkSeason(new Date(Date.UTC(2026,i,14))),s)
@@ -64,7 +66,7 @@ function check(){
   assert.equal(a.sizes.length,240)
   assert.equal(a.start+a.sizes.reduce((x,y)=>x+y,0),a.end)
  }
- const names=['fonts/type.css','mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
+ const names=['fonts/type.css','mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','schedule.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
  for(const s of ['Spring','Summer','Autumn','Winter'])names.push(s+'.webp','forest-'+s+'.webp','team'+s+'.mp4')
  for(const m of read('dist/style.css').matchAll(/url\(([\w.-]+\.webp)\)/g))names.push(m[1])
  for(const m of read('dist/fonts/type.css').matchAll(/url\(([\w.-]+\.woff2)\)/g))names.push('fonts/'+m[1])

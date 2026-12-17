@@ -58,7 +58,7 @@ export async function report(db,today,days,csv) {
   return `<!doctype html><html lang="uk"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Статистика · Wood Hills</title><style>${css}</style></head>
-    <body><main><header><b>WOOD HILLS</b><a download href="export.csv?days=${days}">Завантажити CSV ↓</a></header>
+    <body><main><header><b>WOOD HILLS</b><a href="/admin/schedule">Розклад</a><a download href="export.csv?days=${days}">Завантажити CSV ↓</a></header>
     <h1>Статистика сайту</h1>
     <p>${days>1?date(first)+' — ':''}${date(today)} · Київ</p>
     <nav>${Object.entries(periods).map(([value,label])=>`<a href="?days=${value}" ${Number(value)===days?'aria-current="page"':''}>${label}</a>`).join('')}</nav>

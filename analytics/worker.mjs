@@ -1,4 +1,5 @@
 import { report, shift } from './dashboard.mjs'
+import { readSchedule, saveSchedule, schedulePage, UserError } from './schedule.mjs'
 
 const clock = new Intl.DateTimeFormat('en-CA', {
   timeZone:'Europe/Kyiv', year:'numeric', month:'2-digit', day:'2-digit',
@@ -27,6 +28,11 @@ const headers = {
   'Referrer-Policy':'no-referrer',
   'X-Content-Type-Options':'nosniff'
 }
+const html = (body,status=200) => new Response(body,{status,headers:{...headers,
+  // Browsers send «Origin: null» with forms on no-referrer pages, so keep it for the same site.
+  'Referrer-Policy':'same-origin',
+  'Content-Security-Policy':headers['Content-Security-Policy']+"; form-action 'self'",
+  'Content-Type':'text/html; charset=utf-8'}})
 const empty = status => new Response(null,{status,headers})
 
 async function count(request,env,url) {
@@ -62,6 +68,26 @@ async function count(request,env,url) {
   return empty(204)
 }
 
+async function schedule(request,env,url) {
+  const {day} = kyiv(new Date())
+  if (request.method==='GET') {
+    const saved = url.searchParams.has('saved')
+    return html(schedulePage(await readSchedule(env.DB,day),{message:saved?'Збережено. На сайті вже видно.':''}))
+  }
+  if (request.method!=='POST') return empty(405)
+  if (request.headers.get('Origin')!==url.origin) return empty(403)
+  if (!/^application\/x-www-form-urlencoded(;|$)/i.test(request.headers.get('Content-Type')||'') ||
+      !(Number(request.headers.get('Content-Length'))<=8192)) return empty(400)
+  let error=''
+  try { await saveSchedule(env.DB,day,new URLSearchParams(await request.text())) }
+  catch (e) {
+    if (!(e instanceof UserError)) throw e
+    error = e.message
+  }
+  if (!error) return new Response(null,{status:303,headers:{...headers,Location:'/admin/schedule?saved'}})
+  return html(schedulePage(await readSchedule(env.DB,day),{error}),400)
+}
+
 export default {
   async fetch(request,env) {
     const url = new URL(request.url)
@@ -70,14 +96,19 @@ export default {
     if (url.protocol!=='https:' && !['localhost','127.0.0.1','[::1]'].includes(url.hostname)) return empty(403)
     try {
       if (path==='/api/count') return await count(request,env,url)
+      if (path==='/api/schedule') {
+        if (request.method!=='GET') return empty(405)
+        return Response.json(await readSchedule(env.DB,kyiv(new Date()).day),{headers:{...headers,'Cache-Control':'no-store'}})
+      }
       if (path==='/admin') return new Response(null,{status:302,headers:{...headers,Location:'/admin/'+url.search}})
-      if (!['/admin/','/admin/export.csv'].includes(path)) return empty(404)
-      if (request.method!=='GET') return empty(405)
+      if (!['/admin/','/admin/export.csv','/admin/schedule'].includes(path)) return empty(404)
+      if (path!=='/admin/schedule' && request.method!=='GET') return empty(405)
       if (!/^[!-\x7e]{24,128}$/.test(env.ADMIN_PASSWORD || '') || env.ADMIN_PASSWORD===env.ANALYTICS_KEY) return empty(503)
       if (!await authorized(request,env.ADMIN_PASSWORD)) {
         return new Response('Увійдіть, щоб переглянути статистику.',{status:401,
           headers:{...headers,'WWW-Authenticate':'Basic realm="Wood Hills"'}})
       }
+      if (path==='/admin/schedule') return await schedule(request,env,url)
       const days = [1,7,30,365].find(n=>String(n)===url.searchParams.get('days')) || 7
       const today = kyiv(new Date()).day
       const csv = path.endsWith('.csv')
@@ -94,7 +125,8 @@ export default {
     const today = kyiv(new Date(event.scheduledTime)).day
     await DB.batch([
       DB.prepare('DELETE FROM daily_seen WHERE day < ?').bind(today),
-      DB.prepare('DELETE FROM counters WHERE day < ?').bind(shift(today,-729))
+      DB.prepare('DELETE FROM counters WHERE day < ?').bind(shift(today,-729)),
+      DB.prepare("DELETE FROM schedule WHERE day < ? AND day <> 'default'").bind(today)
     ])
   }
 }

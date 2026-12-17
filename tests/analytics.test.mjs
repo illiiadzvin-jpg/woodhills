@@ -12,7 +12,7 @@ const Authorization='Basic '+btoa('owner:'+ADMIN_PASSWORD)
 function setup(t) {
   const sql=new DatabaseSync(':memory:')
   t.after(()=>sql.close())
-  sql.exec(readFileSync('migrations/0001_metrics.sql','utf8'))
+  for(const file of ['0001_metrics','0002_schedule'])sql.exec(readFileSync('migrations/'+file+'.sql','utf8'))
   const DB={
     prepare(query){
       const statement=sql.prepare(query)
@@ -94,4 +94,49 @@ test('shipped script starts once, limits referrer detail and respects opt-outs',
     listeners.click?.({target:{closest:()=>({matches:k=>k==='.tel'})}})
     assert.deepEqual(events,Object.keys(navigator).length?[]:['view:ai:mobile','season:2','phone'])
   }
+})
+
+test('owner schedule: private, same-origin, validated, public at once, cleaned up',async t=>{
+  const {get,sql,env}=setup(t)
+  const today=kyiv(new Date()).day,next=shift(today,1),later=shift(today,3)
+  const send=(fields,headers={})=>{
+    const body=new URLSearchParams(fields).toString()
+    return worker.fetch(new Request(origin+'/admin/schedule',{method:'POST',body,headers:{origin,Authorization,
+      'content-type':'application/x-www-form-urlencoded','content-length':String(body.length),...headers}}),env)
+  }
+  const open=async()=>(await get('/api/schedule')).json()
+  const closed={action:'closed',day:next,note:'<b>Відлига</b>'}
+  assert.equal((await get('/admin/schedule')).status,401)
+  assert.equal((await send(closed,{Authorization:'Basic wrong'})).status,401)
+  assert.equal((await send(closed,{origin:'https://other.test'})).status,403)
+  assert.equal((await send(closed,{origin:'null'})).status,403)
+  assert.equal((await send({...closed,note:'я'.repeat(3000)})).status,400)
+  const base=await open()
+  assert.equal(base.sessions.length,8)
+  assert.deepEqual(base.days,[])
+  for(const bad of [{day:shift(today,-1)},{day:'2026-02-30'},{day:'default'},{until:today},{until:shift(next,31)},{note:'я'.repeat(161)},{action:'special',sessions:'з десятої'},{action:'special',sessions:'11:00-10:00'},{action:'special',sessions:''}])
+    assert.equal((await send({...closed,...bad})).status,400,JSON.stringify(bad))
+  assert.equal(sql.prepare('SELECT count(*) n FROM schedule').get().n,0)
+
+  assert.equal((await send({...closed,until:shift(next,1)})).status,303)
+  assert.equal((await send({action:'special',day:later,sessions:'12:00 - 13:00\r\n9.30-10.30'})).status,303)
+  assert.deepEqual((await open()).days,[
+    {day:next,sessions:[],note:'<b>Відлига</b>'},
+    {day:shift(next,1),sessions:[],note:'<b>Відлига</b>'},
+    {day:later,sessions:['09:30–10:30','12:00–13:00'],note:''}])
+  const page=await get('/admin/schedule',{Authorization})
+  assert.match(page.headers.get('Referrer-Policy'),/same-origin/)
+  const text=await page.text()
+  assert.match(text,/&lt;b&gt;Відлига/)
+  assert.doesNotMatch(text,/<b>Відлига/)
+
+  await send({action:'remove',day:next})
+  await send({action:'default',sessions:'10:00–11:00'})
+  assert.equal((await send({action:'default',sessions:''})).status,400)
+  assert.equal((await send({action:'remove',day:'default'})).status,400)
+  const after=await open()
+  assert.deepEqual(after.sessions,['10:00–11:00'])
+  assert.equal(after.days.length,2)
+  await worker.scheduled({scheduledTime:Date.parse(shift(today,40)+'T12:00Z')},env)
+  assert.deepEqual(sql.prepare('SELECT day FROM schedule').all().map(x=>x.day),['default'])
 })

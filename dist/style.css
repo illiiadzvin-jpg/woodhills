@@ -144,7 +144,7 @@ html:not([data-theme=winter]) #hours{order:1;border-color:#fff4}
 /* Price and dated offers */
 #price{margin:24px 0}
 .amount{margin:0;font-size:18px}
-.amount b{font:700 clamp(20px,2vw,28px)/1.2 Comfortaa,system-ui,sans-serif;letter-spacing:-.03em}
+.amount b{display:inline-block;white-space:nowrap;margin-left:.15em;font:700 clamp(16.5px,2vw,28px)/1.2 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
 .amount span{display:block;margin-top:4px}
 .amount strong{white-space:nowrap;font:700 clamp(36px,3.5vw,52px)/1.15 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
 #price ul{margin:16px 0 0;padding-left:22px;line-height:1.5}

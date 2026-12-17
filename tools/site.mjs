@@ -14,19 +14,21 @@ function fields(obj,keys){
  assert.deepEqual(Object.keys(obj).sort(),keys.split(' ').sort(),'Перевірте назви полів')
 }
 function render(d){
- fields(d,'title description location address mapQuery phone instagram visitNote sessions sessionNote hours prices faq rules sections')
+ fields(d,'title description location address mapQuery phone instagram visitNote sessions price priceNotes hours prices faq rules sections')
  assert(/^\+380\d{9}$/.test(text(d.phone).replaceAll(' ','')),'Перевірте телефон')
  assert(/^[\w.]{1,30}$/.test(text(d.instagram)),'Перевірте Instagram')
  const ig='https://www.instagram.com/'+d.instagram+'/'
- const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules','hours'])
+ const ids=new Set(['park','team','snow','detail','visit','tour','play','season','pause','triangle','faq','schedule','notice','rules','hours','price'])
  function list(items,label){
   assert(Array.isArray(items))
   return items.length?'<h4>'+label+'</h4><ul>'+items.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>':''
  }
  assert(Array.isArray(d.sessions)&&d.sessions.every(x=>/^([01]\d|2[0-3]):[0-5]\d–([01]\d|2[0-3]):[0-5]\d$/.test(x)),'Перевірте сеанси')
- const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul>'+(d.sessionNote?'<p>'+text(d.sessionNote)+'</p>':'')+'</div>':''
+ const sessions=d.sessions.length?'<div id="schedule"><h4>Сеанси тюбінгу щодня</h4><ul class="sessions">'+d.sessions.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>':''
+ assert(Number.isInteger(d.price)&&d.price>0&&Array.isArray(d.priceNotes),'Перевірте ціну')
+ const price='<div id="price"><p class="amount"><strong>'+d.price+' грн</strong> за один сеанс, однаково в будні та вихідні</p><ul>'+d.priceNotes.map(x=>'<li>'+text(x)+'</li>').join('')+'</ul></div>'
  const phone='<a class="tel" href="tel:'+d.phone.replaceAll(' ','')+'">'+d.phone+'</a>'
- const hours='<section id="hours"><div><h2>Графік і ціни</h2>'+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
+ const hours='<section id="hours"><div><h2>Графік і ціни</h2>'+price+list(d.hours,'Години роботи')+list(d.prices,'Вартість')+
  (d.visitNote?'<p>'+text(d.visitNote)+'</p>':'')+phone+'</div>'+sessions+'</section>'
  const contact=phone+'<a href="'+ig+'">Instagram · @'+d.instagram+'</a>'
  assert(Array.isArray(d.faq))
@@ -79,7 +81,7 @@ function check(){
  const sample={...data,phone:'+380000000000',hours:['Тест А'],prices:['Тест Б'],faq:[{question:'Тест?',answer:'<текст>'}]}
  const test=render(sample)
  for(const x of ['tel:+380000000000','Тест А','Тест Б','&lt;текст&gt;','Тест?'])assert(test.includes(x))
- for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]},{sessions:['10:00']},{rules:{}}])assert.throws(()=>render({...sample,...bad}))
+ for(const bad of [{phone:'123'},{sections:[data.sections[0],data.sections[0]]},{faq:[{}]},{prices:[null]},{sessions:['10:00']},{rules:{}},{price:0}])assert.throws(()=>render({...sample,...bad}))
  const ctx={document:{documentElement:{dataset:{}}}}
  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx,{timeout:1000})
  for(const [i,s] of [3,3,0,0,0,1,1,1,2,2,2,3].entries())assert.equal(ctx.parkSeason(new Date(Date.UTC(2026,i,14))),s)

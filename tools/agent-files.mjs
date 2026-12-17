@@ -15,12 +15,7 @@ for (const [source,target] of links) {
     continue
   }
   const current=stat && fs.readFileSync(target,'utf8')
-  if (current===fs.readFileSync(source,'utf8')) continue
-  if (!process.argv.includes('--sync')) throw Error('Check '+target+' then run node tools/agent-files.mjs --sync')
-  fs.mkdirSync(path.dirname(target),{recursive:true})
-  if (stat && current!==rel) fs.copyFileSync(target,target+'.backup',fs.constants.COPYFILE_EXCL)
-  if (stat) fs.unlinkSync(target)
-  try {fs.symlinkSync(rel,target,'file')}
-  catch {fs.copyFileSync(source,target)}
+  if (current!==rel) throw Error('Unexpected or missing link: '+target)
+  console.warn('Git pointer: read '+source+' directly')
 }
 console.log('OK · '+links.length+' shared instructions')

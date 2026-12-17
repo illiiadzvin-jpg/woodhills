@@ -126,7 +126,8 @@ export default {
     await DB.batch([
       DB.prepare('DELETE FROM daily_seen WHERE day < ?').bind(today),
       DB.prepare('DELETE FROM counters WHERE day < ?').bind(shift(today,-729)),
-      DB.prepare("DELETE FROM schedule WHERE day < ? AND day <> 'default'").bind(today)
+      DB.prepare("DELETE FROM schedule WHERE day < ? AND day <> 'default'").bind(today),
+      DB.prepare("DELETE FROM prices WHERE day < ? AND day <> 'default'").bind(today)
     ])
   }
 }

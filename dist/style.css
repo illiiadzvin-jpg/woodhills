@@ -140,3 +140,21 @@ html:not([data-theme=winter]) #hours{order:1;border-color:#fff4}
 .dots i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.6;box-shadow:0 0 4px #0008}
 .dots i.on{opacity:1;width:24px;border-radius:6px}
 @media(max-width:720px){.slides{border-radius:20px}.gallery button{width:44px;min-width:44px;height:44px;margin-top:-22px}.gallery .prev{left:10px}.gallery .next{right:10px}}
+
+/* Price and dated offers */
+#price{margin:24px 0}
+.amount{margin:0;font-size:18px}
+.amount i,.amount b{font:700 clamp(24px,2.5vw,38px)/1.2 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
+.amount i{margin:0 .25em}
+/* One line, except on the narrowest phones, where the dash would hang. */
+@media(max-width:350px){.amount i{display:none}.amount b{display:block}}
+.amount span{display:block;margin-top:4px}
+.amount strong{white-space:nowrap;font:700 clamp(36px,3.5vw,52px)/1.15 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
+#price ul{margin:16px 0 0;padding-left:22px;line-height:1.5}
+#price li{margin:6px 0}
+.promos{display:grid;gap:10px;margin:18px 0}
+.promos>div{border-radius:16px;padding:14px 16px;background:#1c7a45;color:#fff}
+.promos b,.promos span{display:block;overflow-wrap:anywhere}
+.promos strong{font-size:24px;font-weight:850}
+.promos s{margin-left:10px;opacity:.85}
+#notice .sale{background:#1c7a45}

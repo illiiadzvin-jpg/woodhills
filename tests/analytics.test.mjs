@@ -12,7 +12,7 @@ const Authorization='Basic '+btoa('owner:'+ADMIN_PASSWORD)
 function setup(t) {
   const sql=new DatabaseSync(':memory:')
   t.after(()=>sql.close())
-  for(const file of ['0001_metrics','0002_schedule'])sql.exec(readFileSync('migrations/'+file+'.sql','utf8'))
+  for(const file of ['0001_metrics','0002_schedule','0003_prices'])sql.exec(readFileSync('migrations/'+file+'.sql','utf8'))
   const DB={
     prepare(query){
       const statement=sql.prepare(query)
@@ -139,4 +139,33 @@ test('owner schedule: private, same-origin, validated, public at once, cleaned u
   assert.equal(after.days.length,2)
   await worker.scheduled({scheduledTime:Date.parse(shift(today,40)+'T12:00Z')},env)
   assert.deepEqual(sql.prepare('SELECT day FROM schedule').all().map(x=>x.day),['default'])
+})
+
+test('owner prices: everyday price, dated offers, validation, cleanup',async t=>{
+  const {get,sql,env}=setup(t)
+  const today=kyiv(new Date()).day,next=shift(today,1)
+  const send=fields=>{
+    const body=new URLSearchParams(fields).toString()
+    return worker.fetch(new Request(origin+'/admin/schedule',{method:'POST',body,headers:{origin,Authorization,
+      'content-type':'application/x-www-form-urlencoded','content-length':String(body.length)}}),env)
+  }
+  const open=async()=>(await get('/api/schedule')).json()
+  const base=await open()
+  assert.equal(base.price,700)
+  assert.deepEqual(base.promos,[])
+  const offer={action:'promo',day:next,price:'500',note:'<i>Свято</i>'}
+  for(const bad of [{price:''},{price:'0'},{price:'-5'},{price:'5.5'},{price:'700'},{price:'abc'},{day:shift(today,-1)},{until:today},{action:'price',price:'x'}])
+    assert.equal((await send({...offer,...bad})).status,400,JSON.stringify(bad))
+  assert.equal(sql.prepare('SELECT count(*) n FROM prices').get().n,0)
+  assert.equal((await send({...offer,until:shift(next,1)})).status,303)
+  assert.deepEqual((await open()).promos.map(p=>[p.day,p.price]),[[next,500],[shift(next,1),500]])
+  assert.doesNotMatch(await (await get('/admin/schedule',{Authorization})).text(),/<i>Свято/)
+  await send({action:'unpromo',day:next})
+  await send({action:'price',price:'650'})
+  const after=await open()
+  assert.equal(after.price,650)
+  assert.equal(after.promos.length,1)
+  assert.deepEqual(after.days,[])
+  await worker.scheduled({scheduledTime:Date.parse(shift(today,40)+'T12:00Z')},env)
+  assert.deepEqual(sql.prepare('SELECT day FROM prices').all().map(x=>x.day),['default'])
 })

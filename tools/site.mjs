@@ -64,7 +64,7 @@ function check(){
   assert.equal(a.sizes.length,240)
   assert.equal(a.start+a.sizes.reduce((x,y)=>x+y,0),a.end)
  }
- const names=['mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
+ const names=['mark.svg','oferta.pdf','snowWinter-v7.mp4','park.js','analytics.js','style.css','park-M.webm','park-D.webm','still-D.webp','still-M.webp']
  for(const s of ['Spring','Summer','Autumn','Winter'])names.push(s+'.webp','forest-'+s+'.webp','team'+s+'.mp4')
  for(const m of read('dist/style.css').matchAll(/url\(([\w.-]+\.webp)\)/g))names.push(m[1])
  for(const f of names)assert(statSync('dist/'+f).size>0,f)
@@ -76,6 +76,7 @@ check()
 if(mode==='preview'){
  const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',mp4:'video/mp4',webm:'video/webm',pdf:'application/pdf'}
  createServer((req,res)=>{
+  if(req.url==='/api/count'&&req.method==='POST')return res.writeHead(204).end()
   const name=req.url==='/'?'index.html':req.url.slice(1)
   const type=types[name.split('.').at(-1)]
   if(!type||!readdirSync('dist').includes(name))return res.writeHead(404).end()

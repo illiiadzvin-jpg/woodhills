@@ -69,3 +69,21 @@ main::after{
 @media(orientation:portrait){
   main::after{left:14.1%;top:82.32%;width:11.6%;height:1.12%;transform:rotate(3.6deg);box-shadow:0 0 1px .5px #191b17}
 }
+
+/* Closures and schedule changes set by the owner in /admin/schedule */
+#notice{display:block;color:#fff;background:#c2281d;text-decoration:none}
+#notice[hidden]{display:none}
+#notice p{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 14px;margin:0;padding:12px var(--pad);font-size:17px;line-height:1.35;font-weight:650;text-align:center}
+#notice p:first-child{padding-top:max(12px,env(safe-area-inset-top))}
+#notice p+p{border-top:1px solid #fff5}
+#notice strong{font-size:clamp(22px,2.6vw,32px);font-weight:850;letter-spacing:.01em}
+#notice .changed{background:var(--orange);color:#172e23}
+h4{font-size:17px;margin:20px 0 8px}
+.sessions{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin:12px 0;padding:0;max-width:560px}
+.sessions li{border:1px solid #fff5;border-radius:12px;padding:8px 4px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.dates{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:16px 0}
+.dates>div{border-radius:16px;padding:14px 16px;background:#ffffff1a}
+.dates b,.dates strong,.dates span{display:block;overflow-wrap:anywhere}
+.dates .sessions{margin-bottom:0}
+.dates .closed{background:#c2281d;color:#fff}
+.dates strong{font-size:22px;font-weight:850}

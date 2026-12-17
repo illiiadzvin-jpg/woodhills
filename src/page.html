@@ -13,6 +13,7 @@ function parkSeason(date){
 document.documentElement.dataset.season=parkSeason(new Date());
 </script>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="fonts/type.css"><link rel="stylesheet" href="style.css"></head><body>
+<a id="notice" href="#schedule" role="status" hidden></a>
 <section class="hero" id="park">
 <main aria-label="Анімована мініатюра парку Wood Hills"><canvas role="img"></canvas><video muted playsinline hidden></video>
 <button type="button" class="secret" id="team" aria-label="Подивитися відео компанії за столом" aria-haspopup="dialog"></button>
@@ -35,4 +36,4 @@ document.documentElement.dataset.season=parkSeason(new Date());
 <div class="contact">{{contact}}</div></div><iframe class="park-map" title="Парк Wood Hills у Хотянівці на карті Google" src="https://www.google.com/maps?q={{query}}&amp;hl=uk&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></section>
 <footer>Wood Hills<a class="offer" href="/oferta.pdf" download="Wood-Hills-oferta.pdf" type="application/pdf"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Завантажити публічну оферту <span>PDF · 326 КБ</span></a></footer>
 <details class="privacy"><summary>Як ми рахуємо відвідування</summary><p>Для статистики сайту ми рахуємо перегляди, натискання, вибір сезону й видимість розділів. Зберігаємо категорію джерела переходу й тип пристрою. Щоб оцінити кількість відвідувачів за день, сервер обчислює тимчасовий код з IP-адреси та даних браузера. У базі статистики немає самих адрес чи описів браузера. Коди видаляємо наступної доби, підсумки зберігаємо 730 днів. Лічильник працює без файлів cookie та враховує сигнали Do Not Track і Global Privacy Control.</p></details>
-<script src="park.js"></script><script defer src="analytics.js"></script></body></html>
+<script src="park.js"></script><script defer src="schedule.js"></script><script defer src="analytics.js"></script></body></html>

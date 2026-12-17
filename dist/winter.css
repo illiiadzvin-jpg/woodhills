@@ -40,3 +40,5 @@
 [data-theme=winter] #rules summary:focus-visible{outline-color:#3d7f93}
 [data-theme=winter] #hours{background:none;color:#000;border-color:var(--line)}
 @media(max-width:720px){[data-theme=winter] #hours>div:first-child::before{margin-bottom:14px}}
+/* Start the sessions level with the heading, below the tree icon. */
+@media(min-width:721px){[data-theme=winter] #schedule{padding-top:calc(clamp(76px,8vw,124px) + 15px + clamp(0px,.35vw,6px))}}

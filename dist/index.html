@@ -12,10 +12,10 @@ function parkSeason(date){
 }
 document.documentElement.dataset.season=parkSeason(new Date());
 </script>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="fonts/type.css"><link rel="stylesheet" href="style.css"></head><body>
 <section class="hero" id="park">
 <main aria-label="Анімована мініатюра парку Wood Hills"><canvas role="img"></canvas><video muted playsinline hidden></video>
-<button type="button" class="secret" id="team" aria-label="Чорна Рада за столом" aria-haspopup="dialog"></button>
+<button type="button" class="secret" id="team" aria-label="Подивитися відео компанії за столом" aria-haspopup="dialog"></button>
 <button type="button" class="secret" id="snow" aria-label="Майстер і снігова гармата" aria-haspopup="dialog" hidden></button></main>
 <dialog id="detail"><strong></strong><video controls loop muted playsinline></video><button aria-label="Закрити"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></dialog>
 <div class="bar"><div><a class="location" href="#visit" aria-label="Хотянівка · Київщина — як доїхати"><svg viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="3"/></svg>Хотянівка · Київщина</a><h1><span id="season"></span>Wood Hills</h1></div>

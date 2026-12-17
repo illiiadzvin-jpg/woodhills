@@ -146,9 +146,8 @@ html:not([data-theme=winter]) #hours{order:1;border-color:#fff4}
 .amount{margin:0;font-size:18px}
 .amount i,.amount b{font:700 clamp(24px,2.5vw,38px)/1.2 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
 .amount i{margin:0 .25em}
-/* One line on wide screens, where it may reach into the empty column gap. Stacked without the dash below that. */
-@media(min-width:1000px){.amount{white-space:nowrap}}
-@media(max-width:999px){.amount i{display:none}.amount b{display:block}}
+/* One line, except on the narrowest phones, where the dash would hang. */
+@media(max-width:350px){.amount i{display:none}.amount b{display:block}}
 .amount span{display:block;margin-top:4px}
 .amount strong{white-space:nowrap;font:700 clamp(36px,3.5vw,52px)/1.15 Comfortaa,system-ui,sans-serif;letter-spacing:-.04em}
 #price ul{margin:16px 0 0;padding-left:22px;line-height:1.5}
